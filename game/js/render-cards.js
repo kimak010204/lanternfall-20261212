@@ -14,8 +14,9 @@ function cardHtml(inst, opts) {
     (opts.onclick ? ' onclick="' + opts.onclick + '"' : '') +
     ' title="' + esc(cardName(inst)) + ' — ' + esc(cardText(inst)) + '">' +
     '<div class="cost">' + def.cost + '</div>' + key +
-    '<div class="suitband"><span>' + SUITS[def.suit].glyph + '</span><span>' + esc(cardName(inst)) + '</span></div>' +
-    '<div class="art">' + def.glyph + '</div>' +
+    '<div class="suitband"' + (!opts.big && cardName(inst).length > 18 ? ' style="font-size:10.5px"' : cardName(inst).length > 15 ? ' style="font-size:11.5px"' : '') +
+    '><span>' + SUITS[def.suit].glyph + '</span><span>' + esc(cardName(inst)) + '</span></div>' +
+    '<div class="art">' + (def.suit === 'tide' ? '≋' : def.glyph) + '</div>' +
     '<div class="ctext">' + esc(cardText(inst)) + '</div>' +
     '<div class="rarity">' + SUITS[def.suit].name + ' · ' + def.rarity + '</div></div>';
 }
@@ -86,23 +87,22 @@ function renderBattleHud() {
     const x = p.x - off;
     const intent = currentIntent(enemy);
     const intentCls = intent.kind === 'guard' ? ' guard' : intent.kind === 'buff' ? ' buff' : '';
-    const topY = p.y - 150 * p.scale - yOff;
+    const topY = p.y - (b.kind === 'boss' ? 178 : 116) * p.scale - yOff;
     if (i === b.targetIdx && livingEnemies().length > 1) {
       const r = 92 * p.scale;
       html += '<div class="targetring" style="left:' + x + 'px;top:' + (p.y - 38 - yOff) +
         'px;width:' + r * 2 + 'px;height:' + r * 2 + 'px"></div>';
     }
-    html += '<div class="intent' + intentCls + '" style="left:' + x + 'px;top:' + (topY - 6) + 'px">' +
+    html += '<div class="intent' + intentCls + '" style="left:' + x + 'px;top:' + topY + 'px">' +
       intentLabel(intent, enemy) + '</div>';
-    html += '<div class="ename" style="left:' + (x + (b.kind === 'boss' ? 20 : 0)) + 'px;top:' + (p.y + 82 * p.scale - yOff) + 'px">' +
-      esc(enemy.name) + (enemy.strength ? ' ↑' + enemy.strength : '') + '</div>';
     const hpPct = clamp((enemy.hp / enemy.maxHp) * 100, 0, 100);
-    html += '<div class="ehpbar" style="left:' + (x + (b.kind === 'boss' ? 20 : 0)) + 'px;top:' + (p.y + 106 * p.scale - yOff) + 'px">' +
-      '<div class="ehpfill" style="width:' + hpPct + '%"></div>' +
-      '<div class="ehptext">' + enemy.hp + ' / ' + enemy.maxHp + '</div></div>';
+    html += '<div class="eplate" style="left:' + x + 'px;top:' + (p.y + 74 * p.scale - yOff) + 'px">' +
+      '<div class="ename">' + esc(enemy.name) + (enemy.strength ? ' ↑' + enemy.strength : '') + '</div>' +
+      '<div class="ehpbar"><div class="ehpfill" style="width:' + hpPct + '%"></div>' +
+      '<div class="ehptext">' + enemy.hp + ' / ' + enemy.maxHp + '</div></div></div>';
     const chips = statusChips(enemy.status) +
       (enemy.guard > 0 ? '<span class="statuschip">Guard ' + enemy.guard + '</span>' : '');
-    if (chips) html += '<div class="statusrow" style="left:' + (x - (b.kind === 'boss' ? 46 : 0)) + 'px;top:' + (p.y + 40 * p.scale - yOff) + 'px">' + chips + '</div>';
+    if (chips) html += '<div class="statusrow" style="left:' + (x - (b.kind === 'boss' ? 46 : 0)) + 'px;top:' + (p.y + 34 * p.scale - yOff) + 'px">' + chips + '</div>';
     html += '<div onclick="selectTarget(' + i + ')" title="Target ' + esc(enemy.name) +
       '" style="position:absolute;left:' + (x - 85 * p.scale) + 'px;top:' + (p.y - 130 * p.scale - yOff) +
       'px;width:' + 170 * p.scale + 'px;height:' + 250 * p.scale + 'px;cursor:pointer;z-index:15"></div>';
@@ -124,8 +124,8 @@ function renderBattleHud() {
   const n = b.hand.length;
   const cards = b.hand.map((inst, i) => {
     const mid = (n - 1) / 2;
-    const rot = (i - mid) * 4.2;
-    const lift = Math.abs(i - mid) * 7;
+    const rot = (i - mid) * 3.4;
+    const lift = Math.abs(i - mid) * 5;
     return cardHtml(inst, {
       light: b.light, keyHint: i < 9 ? String(i + 1) : '',
       style: 'transform:rotate(' + rot + 'deg) translateY(' + lift + 'px);z-index:' + (30 + i),

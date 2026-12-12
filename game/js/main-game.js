@@ -135,8 +135,11 @@ function stageRun(seed, floor) {
     G.currentNodeId = node.id;
     G.floor = f;
     if (f < floor) {
-      const nextId = node.next[0];
-      node = findNode(G.map, nextId);
+      // staging only: walk a varied golden path, not a straight battle row
+      const options = node.next.map((id) => findNode(G.map, id));
+      const wanted = ['event', 'treasure', 'shop', 'rest', 'elite'][f % 5];
+      node = options.find((n) => n.type === wanted) ||
+        options.find((n) => n.type !== 'battle') || options[options.length - 1];
     }
   }
   return node;
