@@ -83,10 +83,22 @@ function currentIntent(enemy) {
   const pat = (enemy.phase === 2 && enemy.phase2) ? enemy.phase2 : enemy.pattern;
   return pat[enemy.intentIdx % pat.length];
 }
+// The exact per-hit damage an attack intent will deal, with every modifier
+// that applies at execution time, in the same order and rounding as
+// resolveEnemyIntents: base + Strength + Brightened, then Weakened −25%,
+// then the player's Cracked +50%. The label and the execution share this.
+function intentAttackAmount(intent, enemy) {
+  let amt = intent.amt + (enemy ? enemy.strength : 0) +
+    (enemy && enemy.status ? enemy.status.bright : 0);
+  if (enemy && enemy.status && enemy.status.weak > 0) amt = Math.round(amt * 0.75);
+  if (typeof G !== 'undefined' && G && G.battle && G.battle.status.cracked > 0) {
+    amt = Math.round(amt * 1.5);
+  }
+  return amt;
+}
 function intentLabel(intent, enemy) {
-  const str = enemy ? enemy.strength : 0;
   if (intent.kind === 'atk') {
-    const amt = intent.amt + str;
+    const amt = intentAttackAmount(intent, enemy);
     return '⚔ ' + amt + (intent.hits > 1 ? '×' + intent.hits : '');
   }
   if (intent.kind === 'guard') return 'Guard ' + intent.amt;

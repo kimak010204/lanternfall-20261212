@@ -14,7 +14,9 @@ function cardHtml(inst, opts) {
     (opts.onclick ? ' onclick="' + opts.onclick + '"' : '') +
     ' title="' + esc(cardName(inst)) + ' — ' + esc(cardText(inst)) + '">' +
     '<div class="cost">' + def.cost + '</div>' + key +
-    '<div class="suitband"' + (!opts.big && cardName(inst).length > 18 ? ' style="font-size:10.5px"' : cardName(inst).length > 15 ? ' style="font-size:11.5px"' : '') +
+    '<div class="suitband"' + (!opts.big && cardName(inst).length > 19 ? ' style="font-size:9.5px"' :
+      !opts.big && cardName(inst).length > 16 ? ' style="font-size:10.5px"' :
+      !opts.big && cardName(inst).length > 13 ? ' style="font-size:11.5px"' : '') +
     '><span>' + SUITS[def.suit].glyph + '</span><span>' + esc(cardName(inst)) + '</span></div>' +
     '<div class="art">' + (def.suit === 'tide' ? '≋' : def.glyph) + '</div>' +
     '<div class="ctext">' + esc(cardText(inst)) + '</div>' +
@@ -122,13 +124,16 @@ function renderBattleHud() {
     'padding:4px 16px;font-size:15px;font-weight:700;color:#ffe9a8;z-index:24;white-space:nowrap">' +
     esc(b.log) + '</div>';
   const n = b.hand.length;
+  // fan spacing: names stay fully readable at 5 cards; bigger hands overlap
+  // more so the fan never leaves the stage or covers the enemy plates
+  const overlap = n <= 6 ? -7 : n === 7 ? -12 : n === 8 ? -18 : n === 9 ? -23 : -27;
   const cards = b.hand.map((inst, i) => {
     const mid = (n - 1) / 2;
     const rot = (i - mid) * 3.4;
     const lift = Math.abs(i - mid) * 5;
     return cardHtml(inst, {
       light: b.light, keyHint: i < 9 ? String(i + 1) : '',
-      style: 'transform:rotate(' + rot + 'deg) translateY(' + lift + 'px);z-index:' + (30 + i),
+      style: 'margin:0 ' + overlap + 'px;transform:rotate(' + rot + 'deg) translateY(' + lift + 'px);z-index:' + (30 + i),
       onclick: 'uiPlayCard(' + i + ')',
     });
   }).join('');

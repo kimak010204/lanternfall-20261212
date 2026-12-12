@@ -20,6 +20,9 @@ function chooseStarterCharm(i) {
   renderAll();
 }
 function uiEnterNode(id) {
+  // Travel is only possible from the full map screen — never from an
+  // overlay (the M-key map is a read-only view of the climb).
+  if (!G || G.screen !== 'map' || G.overlay) return;
   const node = findNode(G.map, id);
   if (node && availableNodes(G).some((n) => n.id === id)) {
     SoundSynth.ensure(); SoundSynth.click();
@@ -91,7 +94,10 @@ document.addEventListener('keydown', (ev) => {
   if (key === 'Escape') { G.overlay = null; renderOverlay(); return; }
   if (key === 'h' || key === 'H') { toggleOverlay('help'); return; }
   if (key === 'm' || key === 'M') {
-    if (G.screen === 'battle') toggleOverlay('map');
+    // read-only climb view from any node screen (not title/charm/map itself)
+    if (['battle', 'draft', 'rest', 'shop', 'event', 'treasure'].includes(G.screen)) {
+      toggleOverlay('map');
+    }
     return;
   }
   if (G.screen !== 'battle' || G.overlay) return;
@@ -241,7 +247,7 @@ function selftest() {
           b.targetIdx = G.battle.enemies.indexOf(weakest);
           const incoming = alive.reduce((sum, e) => {
             const it = currentIntent(e);
-            return sum + (it.kind === 'atk' ? (it.amt + e.strength) * it.hits : 0);
+            return sum + (it.kind === 'atk' ? intentAttackAmount(it, e) * it.hits : 0);
           }, 0);
           let bestIdx = -1, bestScore = -1;
           b.hand.forEach((inst, i) => {

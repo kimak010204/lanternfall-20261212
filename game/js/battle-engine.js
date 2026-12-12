@@ -16,6 +16,7 @@ function startBattle(kind) {
   };
   if (hasCharm('glass-ribs')) G.battle.guard += 8;
   if (hasCharm('thorn-seed')) G.battle.status.briar += 4;
+  G.overlay = null;
   G.screen = 'battle';
   beginPlayerTurn(true);
 }
@@ -185,7 +186,7 @@ function triggerConstellationAlignment(lastSuit) {
     if (lastSuit === 'ember') { for (const e of livingEnemies()) { damageEnemy(e, 12, 'ember'); e.status.scorch += 3; } }
     if (lastSuit === 'tide') { for (const e of livingEnemies()) { damageEnemy(e, 10, 'tide'); e.status.drenched += 3; } drawCards(1); }
     if (lastSuit === 'thorn') { b.guard += 18; b.status.briar += 3; }
-    if (lastSuit === 'star') { b.light += 2; drawCards(2); }
+    if (lastSuit === 'star') { b.light += 1; drawCards(2); }
     if (hasCharm('second-wick')) drawCards(1);
     b.log = 'Trine of ' + SUITS[lastSuit].name + '! The suit surges.';
   }
@@ -237,9 +238,7 @@ function resolveEnemyIntents() {
     const intent = currentIntent(enemy);
     enemy.intentIdx += 1;
     if (intent.kind === 'atk') {
-      let amt = intent.amt + enemy.strength + enemy.status.bright;
-      if (enemy.status.weak > 0) amt = Math.round(amt * 0.75);
-      if (b.status.cracked > 0) amt = Math.round(amt * 1.5);
+      const amt = intentAttackAmount(intent, enemy); // same math as the label
       for (let h = 0; h < intent.hits; h++) {
         const dealt = damagePlayer(amt, false);
         SoundSynth.hurt();
@@ -268,11 +267,13 @@ function checkBattleEnd() {
   if (!b || b.over) return;
   if (G.hp <= 0) {
     b.over = true;
+    G.overlay = null;
     G.screen = 'defeat';
     return;
   }
   if (livingEnemies().length === 0) {
     b.over = true;
+    G.overlay = null;
     G.stats.battlesWon += 1;
     if (b.kind === 'boss') { G.screen = 'victory'; SoundSynth.victory(); return; }
     let gold = b.kind === 'elite' ? G.rng.int(55, 80) : G.rng.int(22, 38);

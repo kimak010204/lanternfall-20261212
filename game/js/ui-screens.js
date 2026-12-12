@@ -46,8 +46,10 @@ function charmChoiceHtml() {
     '<p>Choose one charm to carry into the dark.</p></div>' +
     '<div class="choicerow">' + cards + '</div></div>';
 }
-function mapHtml() {
-  const avail = new Set(availableNodes(G).map((n) => n.id));
+function mapHtml(readOnly) {
+  // readOnly: the M-key overlay view. Nodes are never clickable there —
+  // travel only happens from the full map screen between nodes.
+  const avail = readOnly ? new Set() : new Set(availableNodes(G).map((n) => n.id));
   const W = 1120, H = 368, padX = 52;
   const pos = (node) => ({
     x: padX + ((node.floor - 1) / 14) * (W - padX * 2),
@@ -72,19 +74,22 @@ function mapHtml() {
     const isAvail = avail.has(node.id);
     const cls = 'mapnode' + (node.type === 'boss' ? ' bossnode' : '') +
       (node.done ? ' done' : isAvail ? ' avail' : ' locked');
-    const click = isAvail ? ' onclick="uiEnterNode(\'' + node.id + '\')"' : '';
+    const click = (!readOnly && isAvail) ? ' onclick="uiEnterNode(\'' + node.id + '\')"' : '';
     nodes += '<div class="' + cls + '" style="left:' + p.x + 'px;top:' + p.y + 'px"' + click +
       ' title="Floor ' + node.floor + ' — ' + NODE_TYPES[node.type].label + '">' +
       NODE_TYPES[node.type].glyph + '</div>';
     if (node.type === 'boss') {
-      nodes += '<div class="bosslabel" style="left:' + p.x + 'px;top:' + (p.y + 38) + 'px">The Drowned Lenskeeper</div>';
+      // anchor the label left of the boss node so it never clips the right edge
+      nodes += '<div class="bosslabel" style="left:' + (p.x - 76) + 'px;top:' + (p.y + 38) + 'px">The Drowned Lenskeeper</div>';
     }
   }
   const legend = Object.keys(NODE_TYPES).map((k) =>
     '<span>' + NODE_TYPES[k].glyph + ' ' + NODE_TYPES[k].label + '</span>').join('');
-  const hint = G.currentNodeId
-    ? 'Choose a glowing node on floor ' + (G.floor + 1) + '.'
-    : 'Choose your first node — the climb begins.';
+  const hint = readOnly
+    ? 'Your climb so far — press M or Esc to close.'
+    : G.currentNodeId
+      ? 'Choose a glowing node on floor ' + (G.floor + 1) + '.'
+      : 'Choose your first node — the climb begins.';
   return '<div class="mapwrap"><div class="screenhead" style="margin-bottom:0">' +
     '<h2 style="font-size:27px">The Sunken Observatory — 15 Floors</h2><p>' + hint + '</p></div>' +
     '<svg width="' + W + '" height="' + H + '" style="position:absolute;left:8px;top:52px">' + edges + '</svg>' +
@@ -98,19 +103,20 @@ function draftHtml() {
     '<div class="screenhead"><h2>Choose a Card</h2><p>' + esc(G.message) +
     ' &nbsp;<span class="gold">+' + G.lastGoldGain + ' ◆ shards</span></p></div>' +
     '<div class="choicerow">' + cards + '</div>' +
-    '<div style="text-align:center;margin-top:12px"><button class="ghostbtn" onclick="uiDraftSkip()">Skip — take no card</button></div></div>';
+    '<div style="text-align:center;margin-top:12px"><button class="ghostbtn" onclick="uiDraftSkip()">Skip (+15 ◆)</button></div></div>';
 }
 function restHtml() {
   const heal = Math.round(G.maxHp * 0.3);
   const upgradable = G.deck.map((inst, i) => ({ inst, i })).filter((x) => !x.inst.up);
-  const cards = upgradable.slice(0, 10).map(({ inst, i }) =>
+  const cards = upgradable.map(({ inst, i }) =>
     cardHtml(inst, { onclick: 'uiRestUpgrade(' + i + ')' })).join('');
   return '<div style="padding:14px 30px"><div class="screenhead"><h2>☾ A Dry Landing</h2>' +
     '<p>Rest by a brazier of bottled dawn — or hone one card into its brighter self.</p></div>' +
     '<div style="text-align:center;margin-bottom:12px"><button class="bigbtn" onclick="uiRestHeal()">' +
     'Heal ' + heal + ' HP (30%)</button></div>' +
-    '<p style="text-align:center;font-weight:800;color:#bfe3ff;margin-bottom:8px">…or click a card to upgrade it (+)</p>' +
-    '<div class="deckgrid">' + cards + '</div></div>';
+    '<p style="text-align:center;font-weight:800;color:#bfe3ff;margin-bottom:8px">…or click a card to upgrade it (+) — all ' +
+    upgradable.length + ' upgradable cards, scroll to see every one</p>' +
+    '<div class="deckgrid" style="max-height:196px">' + cards + '</div></div>';
 }
 function shopHtml() {
   const s = G.shop;
@@ -177,7 +183,7 @@ function renderOverlay() {
       '• <b>ALIGNMENT:</b> play 3 different suits (▲ Ember, ≈ Tide, ♣ Thorn, ★ Star) in one turn — damage all enemies, draw 1, plus the third suit’s gift. <b>TRINE:</b> 3 of one suit for a stronger surge. Once each per turn.<br>' +
       '• <b>Tide meter:</b> every 4th turn is HIGH TIDE — Tide cards hit harder and all enemies become Drenched (Tide hits them for +3).<br>' +
       '• Statuses: ✹ Scorched burns at turn start · ◇ Cracked +50% damage taken · ↓ Weakened −25% damage dealt · ☀ Brightened +damage per hit · ✚ Mending Light heals · ♣ Briar Glass reflects.<br>' +
-      '• Enemy intent above each foe is exact. Click an enemy (or Tab/←→) to target it. Keys 1–9 play cards, E ends turn, M map, H help, Esc closes.<br>' +
+      '• Enemy intent above each foe is exact — it already counts Brightened, Weakened and your Cracked. Click an enemy (or Tab/←→) to target it. Keys 1–9 play cards, E ends turn, M map (view only), H help, Esc closes.<br>' +
       '• Climb 15 floors, draft cards, gather charms, and defeat The Drowned Lenskeeper. Death is permanent.</p>' +
       '<div style="text-align:center"><button class="bigbtn" onclick="toggleOverlay(null)">Back</button></div></div>';
   } else if (G.overlay === 'deck' || G.overlay === 'remove') {
@@ -189,7 +195,7 @@ function renderOverlay() {
       '<div class="deckgrid">' + cards + '</div>' +
       '<div style="text-align:center;margin-top:10px"><button class="ghostbtn" onclick="toggleOverlay(null)">Close (Esc)</button></div></div>';
   } else if (G.overlay === 'map') {
-    el.innerHTML = '<div class="panel" style="width:1180px;height:430px;position:relative">' + mapHtml() +
+    el.innerHTML = '<div class="panel" style="width:1180px;height:430px;position:relative">' + mapHtml(true) +
       '<button class="ghostbtn" style="position:absolute;right:14px;top:10px;z-index:5" onclick="toggleOverlay(null)">Close (Esc)</button></div>';
   }
 }

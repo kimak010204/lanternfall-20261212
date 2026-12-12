@@ -15,7 +15,7 @@ function startRun(seed) {
     deck: starterDeck(), charms: [],
     map: generateBranchingMap(rng),
     currentNodeId: null, floor: 0,
-    battle: null, draft: null, shop: null, event: null,
+    battle: null, draft: null, shop: null, event: null, seenEvents: [],
     charmChoices: [], lastGoldGain: 0, message: '',
     stats: { battlesWon: 0, cardsPlayed: 0, alignments: 0, trines: 0, damageDealt: 0 },
     overlay: null, stagedScene: null,
@@ -37,6 +37,7 @@ function enterNode(node) {
   G.currentNodeId = node.id;
   G.floor = node.floor;
   G.message = '';
+  G.overlay = null; // any open overlay closes when moving to a new node
   if (node.type === 'battle' || node.type === 'elite' || node.type === 'boss') {
     startBattle(node.type);
   } else if (node.type === 'rest') {
@@ -44,7 +45,12 @@ function enterNode(node) {
   } else if (node.type === 'shop') {
     openShop();
   } else if (node.type === 'event') {
-    G.event = { def: G.rng.pick(EVENT_LIBRARY), result: null };
+    // no event repeats within a run until every event has been seen
+    let pool = EVENT_LIBRARY.filter((e) => !G.seenEvents.includes(e.id));
+    if (!pool.length) { G.seenEvents = []; pool = EVENT_LIBRARY; }
+    const def = G.rng.pick(pool);
+    G.seenEvents.push(def.id);
+    G.event = { def, result: null };
     G.screen = 'event';
   } else if (node.type === 'treasure') {
     const id = gainCharm(G);
@@ -64,6 +70,7 @@ function openShop() {
 }
 function finishNodeToMap() {
   G.battle = null; G.draft = null; G.shop = null; G.event = null;
+  G.overlay = null;
   G.screen = 'map';
   renderAll();
 }

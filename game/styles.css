@@ -69,16 +69,16 @@ h1.game-title{font-size:76px;letter-spacing:8px;color:#ffe9a8;text-shadow:0 0 34
 .targetring{position:absolute;border:3px dashed #ffd76a;border-radius:50%;transform:translate(-50%,-50%);z-index:11;animation:spin 7s linear infinite;pointer-events:none}
 @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .guardbadge{position:absolute;transform:translate(-50%,0);background:#1d4d8f;border:2px solid #bfe3ff;color:#fff;border-radius:9px;padding:2px 10px;font-size:15px;font-weight:900;z-index:13;box-shadow:0 3px 10px rgba(0,0,0,.7)}
-#hand{position:absolute;left:38.5%;bottom:18px;transform:translateX(-50%);display:flex;z-index:25}
-.card{position:relative;width:124px;height:144px;margin:0 -14px;border-radius:13px;border:3px solid #8a6a2f;background:linear-gradient(170deg,#fdf3d8,#e9d5a4 60%,#d9bd7e);color:#2a1c05;box-shadow:0 10px 24px rgba(0,0,0,.75);transition:transform .16s,box-shadow .16s;transform-origin:50% 115%;flex:none}
+#hand{position:absolute;left:40.5%;bottom:18px;transform:translateX(-50%);display:flex;z-index:28}
+.card{position:relative;width:124px;height:144px;margin:0 -7px;border-radius:13px;border:3px solid #8a6a2f;background:linear-gradient(170deg,#fdf3d8,#e9d5a4 60%,#d9bd7e);color:#2a1c05;box-shadow:0 10px 24px rgba(0,0,0,.75);transition:transform .16s,box-shadow .16s;transform-origin:50% 115%;flex:none}
 .card:hover{transform:translateY(-30px) rotate(0deg) scale(1.14)!important;z-index:60;box-shadow:0 22px 40px rgba(0,0,0,.85),0 0 24px rgba(255,215,106,.8)}
 .card.unaffordable{filter:grayscale(.55) brightness(.72)}
 .card .cost{position:absolute;top:-9px;left:-9px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#f2b93c 65%,#b87a14);border:3px solid #fff2cf;color:#3a2202;font-size:21px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:3;box-shadow:0 3px 9px rgba(0,0,0,.6)}
 .card.unaffordable .cost{color:#c81f3a}
-.card .suitband{height:32px;border-radius:10px 10px 0 0;color:#fff;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:0 32px 0 24px;text-align:center;line-height:1.02}
+.card .suitband{height:32px;border-radius:10px 10px 0 0;color:#fff;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:4px;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:0 23px 0 19px;text-align:center;line-height:1.02}
 .card .art{height:30px;display:flex;align-items:center;justify-content:center;font-size:36px;line-height:1;text-shadow:0 3px 8px rgba(0,0,0,.35)}
-.card .ctext{padding:2px 34px 2px 6px;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center}
-.card .rarity{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:900;letter-spacing:1px;white-space:nowrap;padding-right:26px;text-transform:uppercase}
+.card .ctext{padding:2px 20px 2px 6px;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center}
+.card .rarity{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:9.5px;font-weight:900;letter-spacing:1px;white-space:nowrap;padding-right:14px;text-transform:uppercase}
 .card.rare{border-color:#ffd76a;box-shadow:0 10px 24px rgba(0,0,0,.75),0 0 20px rgba(255,190,60,.9)}
 .card.uncommon{border-color:#7fc4ff}
 .suit-ember .suitband{background:linear-gradient(90deg,#8e2c0c,#e85d1e)} .suit-ember .art{color:#d94f16}
@@ -88,7 +88,7 @@ h1.game-title{font-size:76px;letter-spacing:8px;color:#ffe9a8;text-shadow:0 0 34
 .card.big{width:176px;height:238px;margin:0}
 .card.big .art{height:92px;font-size:66px}
 .card.big.suit-tide .art{font-size:80px}
-.card .suitband span:first-child{font-size:19px;line-height:1}
+.card .suitband span:first-child{font-size:15px;line-height:1;flex:none}
 .card.big .ctext{font-size:16px;padding:2px 10px}
 .card.big .rarity{padding-right:0}
 .card.big .suitband{height:40px;font-size:18px}
